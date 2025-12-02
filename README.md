@@ -1,86 +1,228 @@
-﻿# Apostrophe User Management API
-مشروع إدارة المستخدمين لمنصة **Apostrophe**
- باستخدام **ASP.NET Core Web API**، **Entity Framework Core**، و**JWT Authentication**.  
-يدعم إدارة نوعين من المستخدمين: **Admin** و**Person**، حيث يرتبط كل مستخدم بـ **User واحد فقط**.
+﻿هذا مشروع بسيط لإدارة المستخدمين في منصة Apostrophe.
+المشروع مبني باستخدام ASP.NET Core Web API مع Entity Framework Core، ويستخدم JWT لتسجيل الدخول والصلاحيات.
+يوجد نوعان من المستخدمين: Admin و Person، وكل واحد مرتبط بجدول User.
 
-- ASP.NET Core Web API
-- Entity Framework Core (Code First)
-- SQL Server
-- JWT Authentication
-- FluentValidation + DTOs
-- Transactions لضمان تنفيذ العمليات (Add, Update, Delete)
-- Swagger/OpenAPI للتوثيق
----
-## هيكل المشروع
-/Controllers -> التحكم في Endpoints
-/Data -> DbContext و Migrations
-/DTOs -> Data Transfer Objects لكل نوع مستخدم
-/Entities/Models -> الكيانات (User, Admin, Person)
-/Services -> خدمات المشروع مثل TokenService
-/Validators -> FluentValidation Validators
-/Postman -> ملف Postman Collection
-Program.cs -> إعدادات التطبيق و DI
-appsettings.json -> إعدادات قاعدة البيانات و JWT
+التقنيات المستخدمة
 
-#### إعداد المشروع وتشغيله محليًا
+ASP.NET Core Web API
 
-1. استنسخ المستودع:
+Entity Framework Core (Code First)
 
-```bash
-git clone https://github.com/YourUsername/ApostropheUserManagementAPI.git
-cd ApostropheUserManagementAPI
+SQL Server
 
-انسخ ملف Appsettings.example.json الى appsetting.jason وعدل القيم 
+JWT Authentication
 
-"ConnectionStrings": {
-    "CS": "Server=YOUR_SERVER;Database=ApostropheDB;User id=sa;Password=YOUR_PASSWORD;TrustServerCertificate=True"},
-"Jwt": {
-    "Issuer": "https://localhost",
-    "Audience": "https://localhost:4000/webportel",
-    "LifetimeInMinutes": 30,
-    "SigningKey": "YOUR_SECRET_KEY"}
+FluentValidation
 
-استعادة الحزم
-1- dotnet restore
-تحديث قاعدة البيانات
-2-dotnet ef database update
-تنفيذ
-3-dotnet run
+Swagger
+
+Postman Collection جاهزة
+
+| Method | Route                          |
+| ------ | ------------------------------ |
+| DELETE | /api/auth/Delete_Account       | حذف حساب المستخدم الحالي
+| POST   | /api/auth/login                | 
+| GET    | /api/admin/alladmins           |
+| POST   | /api/admin/register            |
+| PUT    | /api/admin/update/{id}         |   
+| GET    | /api/admin/GetAdminByID/{id}   |
+| DELETE | /api/admin/delete/{id}         |
+| GET    | /api/person/allpersons         |
+| POST   | /api/person/register           |
+| GET    | /api/person/GetPersonByID/{id} |
+| PUT    | /api/person/update/{id}        |
+| DELETE | /api/person/delete/{id}        |
 
 
-| Method | Route                                               | Description         |
-| ------ | ----------------------------------------------------|------------------- |
-| DELETE | https://localhost:7143/api/auth/Delete_Account      |حذف حساب المستخدم الذي سجل دخول حاليا | يحتاج لتسجل الدخول
-| POST   | https://localhost:7143/api/auth/login               | تسجيل الدخول والحصول على JWT        |
-| GET    | https://localhost:7143/api/admin/alladmins          | عرض كل الإدمن (Admin)               |
-| POST   | https://localhost:7143/api/admin/Register           | انشاء Admin جديد                    |
-| PUT    |https://localhost:7143/api/admin/update/{id}         | تعديل بيانات Admin                  |
-| GET    |https://localhost:7143/api/admin/GetAdminByID/{id}   | جلب بيانات Admin                  |
-| DELETE | https://localhost:7143/api/admin/delete/{id}        | حذف Admin                           |
-| GET    | https://localhost:7143/api/person/allpersons        | عرض كل الأشخاص (Person)             |
-| POST   | https://localhost:7143/api/person/Register          | انشاء Person جديد                   |
-| GET    |https://localhost:7143/api/person/GetPersonByID/{id} | جلب بيانات person                  |
-| PUT    | https://localhost:7143/api/person/update/{id}       | تعديل بيانات Person                 |
-| DELETE | https://localhost:7143/api/person/delete/{id}       | حذف Person                          |
+تم تجهيز ملف ApostropheTask.postman_collectionv  جاهز للاختبار.
 
-تم تجهيز ملف ApostropheTask.postman_collectionv2.1 للاختبار الجاهز.
-افتح Postman → Import → File
+## Documentation
+# POST /api/Auth/Login
+Request:
+{
+  "email": "string",
+  "password": "string"
+}
+Response (200 OK):
+{
+  "token": "JWT_TOKEN_VALUE"
+}
+Errors:
+- 401 Wrong email or password
 
-اختر /Postman/PostmanCollection_v2.1.json
+# DELETE /api/Auth/Delete_Account
+لازمه تسجيل دخول ويأخذ UserID من Token
+Response (200 OK):
+Account deleted successfully
+Errors:
+- 401 Token missing
 
+# POST /api/Admin/Register
+Request {
+  "address": "Syria",
+  "email": "dl@gmail.com",
+  "firstName": "Dilar",
+  "lastName": "Almaao",
+  "password": "A12345678",
+  "passwordConfirmation": "A12345678",
+  "phone": "099999999"
+}
+Response(200 OK)
+{
+  "adminId": 1,
+  "userId": 4,
+  "firstName": "Dilar",
+  "lastName": "Almaao",
+  "email": "dl@gmail.com",
+  "address": "Syria",
+  "phone": "099999999"
+}
+Errors:
+- 400 Bad Request
+- 409 Conflict (Email already exists)
+# PATCH /api/Admin/UpdateAdmin/{id}
+Request:
+{
+  "firstName": "NewName",
+  "lastName": "NewLast",
+  "address": "NewAddress",
+  "phone": "099999999",
+  "email": "new@gmail.com",
+  "password": "A12345678",
+  "passwordConfirmation": "A12345678"
+}
+Response (200 OK):
+{
+  "adminId": 3,
+  "userId": 2,
+  "firstName": "NewName",
+  "lastName": "NewLast",
+  "email": "new@gmail.com",
+  "address": "NewAddress",
+  "phone": "099999999"
+}
+Errors:
+- 400 Bad Request
+- 404 Not Found
+- 409 Conflict
+# DELETE /api/Admin/DeleteAdmin/{id}
+Response (200 OK):
+Admin deleted successfully
+Errors:
+- 400 Bad Request
+- 404 Not Found
+- 409 Conflict
 
-# Validators
+# GET /api/Admin/GetAdminByID/{id}
+Response (200 OK):
+{
+  "adminId": 5,
+  "userId": 1,
+  "firstName": "Dilar",
+  "lastName": "Almaao",
+  "email": "dl@gmail.com",
+  "address": "Syria",
+  "phone": "099999999"
+}
+Errors:
+- 400 Bad Request
+- 404 Not Found
 
-تم استخدام FluentValidation للتحقق من صحة البيانات:
+# GET /api/Admin/AllAdmins
+Response (200 OK):
+[
+  {
+    "adminId": 12,
+    "userId": 20,
+    "firstName": "Suliman",
+    "lastName": "Alkhaled",
+    "email": "X@gmail.com",
+    "address": "Damascus",
+    "phone": "09243434"
+  }
+]
+Errors:
+- 404 Not Found
 
-جميع الحقول مطلوبة
+# POST /api/Person/Register
+Request:
+{
+  "email": "XX@gmail.com",
+  "firstName": "Mohamed",
+  "lastName": "Almaao",
+  "password": "A12345678",
+  "passwordConfirmation": "A12345678",
+  "address": "Syria"
+}
+Response (200 OK):
+{
+  "id": 10,
+  "userId": 1,
+  "email": "XX@gmail.com",
+  "firstName": "Mohamed",
+  "lastName": "Almaao",
+  "address": "Syria"
+}
+Errors:
+- 400 Bad Request
+- 409 Conflict
 
-البريد الإلكتروني بصيغة صحيحة
+# PATCH /api/Person/UpdatePerson/{id}
+Request:
+{
+  "firstName": "Yasser",
+  "lastName": "Kanan",
+  "address": "Homs",
+  "password": "A2345123",
+  "passwordConfirmation": "A2345123",
+  "email": "Yase@gmail.com"
+}
+Response (200 OK):
+{
+  "id": 1,
+  "userId": 2,
+  "email": "Yase@gmail.com",
+  "firstName": "Yasser",
+  "lastName": "Kanan",
+ "address": "Homs",
+}
+Errors:
+- 400 Bad Request
+- 404 Not Found
+- 409 Conflict
 
-كلمة المرور يجب أن تحتوي على 8 أحرف على الأقل، رقم وحرف كبير
+# DELETE /api/Person/DeletePerson/{id}
+Response (200 OK):
+Person deleted successfully
+Errors:
+- 400 Bad Request
+- 404 Not Found
+- 409 Conflict
 
-PasswordConfirmation يجب أن تتطابق مع كلمة المرور
-
-Phone يحتوي على أرقام فقط
-
-FirstName و LastName ≥ 3 أحرف
+# GET /api/Person/GetPersonByID/{id}
+Response (200 OK):
+{
+  "id": 12,
+  "userId": 19,
+  "email": "Person@example.com",
+  "firstName": "Suliman",
+  "lastName": "Ahmad",
+  "address": "Germany"
+}
+Errors:
+- 400 Bad Request
+- 404 Not Found
+# GET /api/Person/AllPeople
+Response:
+[
+  {
+    "id": 12,
+    "userId": 25,
+    "email": "string",
+    "firstName": "string",
+    "lastName": "string",
+    "address": "string"
+  }
+]
+Errors:
+- 404 Not Found
