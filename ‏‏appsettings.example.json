@@ -1,0 +1,18 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "ConnectionStrings": {
+    "CS": "Server=DESKTOP-HVQJFP4;Database=ApostropheDB;User id=sa;Password=sa123456;TrustServerCertificate=True"
+  },
+  "Jwt": {
+    "Issuer": "https://localhost", 
+    "Audience": "https://localhost:4000/webportel", 
+    "LifetimeInMinutes": 30, 
+    "SigningKey": "YourKey" 
+  },
+  "AllowedHosts": "*"
+}
